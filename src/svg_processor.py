@@ -66,22 +66,22 @@ class SvgProcessor:
 
             error_line = SvgProcessor.fit_line(seg_points)
             if error_line < tol_line:
-                a0 = SvgProcessor.compute_angle(seg_points[0], seg_points[1]) + Config.ANGLE_MODIFIER
-                a1 = SvgProcessor.compute_angle(seg_points[-2], seg_points[-1]) + Config.ANGLE_MODIFIER
-                po0 = np.append(seg_points[0], [Config.Z, Config.O, Config.A, a0])
-                po1 = np.append(seg_points[-1], [Config.Z, Config.O, Config.A, a1])
+                #a0 = SvgProcessor.compute_angle(seg_points[0], seg_points[1]) + Config.ANGLE_MODIFIER
+                #a1 = SvgProcessor.compute_angle(seg_points[-2], seg_points[-1]) + Config.ANGLE_MODIFIER
+                po0 = np.append(seg_points[0], [Config.Z, Config.O, Config.A, 0])
+                po1 = np.append(seg_points[-1], [Config.Z, Config.O, Config.A, 0])
                 segments.append(('line', po0, po1))
                 return
 
             cx, cy, radius, error_circle = SvgProcessor.fit_circle(seg_points)
             if error_circle < tol_circle:
                 mid_idx = (start_idx + end_idx) // 2
-                a0 = SvgProcessor.compute_angle(seg_points[0], seg_points[1]) + Config.ANGLE_MODIFIER
-                a1 = SvgProcessor.compute_angle(points[mid_idx - 1], points[mid_idx]) + Config.ANGLE_MODIFIER
-                a2 = SvgProcessor.compute_angle(seg_points[-2], seg_points[-1]) + Config.ANGLE_MODIFIER
-                po0 = np.append(seg_points[0], [Config.Z, Config.O, Config.A, a0])
-                po1 = np.append(points[mid_idx], [Config.Z, Config.O, Config.A, a1])
-                po2 = np.append(seg_points[-1], [Config.Z, Config.O, Config.A, a2])
+                #a0 = SvgProcessor.compute_angle(seg_points[0], seg_points[1]) + Config.ANGLE_MODIFIER
+                #a1 = SvgProcessor.compute_angle(points[mid_idx - 1], points[mid_idx]) + Config.ANGLE_MODIFIER
+                #a2 = SvgProcessor.compute_angle(seg_points[-2], seg_points[-1]) + Config.ANGLE_MODIFIER
+                po0 = np.append(seg_points[0], [Config.Z, Config.O, Config.A, 0])
+                po1 = np.append(points[mid_idx], [Config.Z, Config.O, Config.A, 0])
+                po2 = np.append(seg_points[-1], [Config.Z, Config.O, Config.A, 0])
                 segments.append(('arc', po0, po1, po2))
                 return
 
@@ -131,42 +131,49 @@ class SvgProcessor:
                 continue
             angle_seq = get_angle_sequence(filtered_segs)
             max_pos, max_neg, overall = analyze_turns(angle_seq)
-            commands.append(f"Траектория {idx+1}:")
-            commands.append(f"  Максимальный поворот в положительную сторону: {max_pos:.2f}°")
-            commands.append(f"  Максимальный поворот в отрицательную сторону: {max_neg:.2f}°")
-            commands.append(f"  Общий поворот: {overall:.2f}°\n")
+            #commands.append(f"Траектория {idx+1}:")
+            #commands.append(f"  Максимальный поворот в положительную сторону: {max_pos:.2f}°")
+            #commands.append(f"  Максимальный поворот в отрицательную сторону: {max_neg:.2f}°")
+            #commands.append(f"  Общий поворот: {overall:.2f}°\n")
             start = filtered_segs[0][1]
             commands.append(f"LAPPRO TRANS({(xmax - start[0]) * Config.SCALER}, {start[1] * Config.SCALER},"
                             f"{start[2]},{start[3]},{start[4]},{start[5]}), 50")
-            commands.append("Break")
-            commands.append("HERE #ref")
-            commands.append("DECOMPOSE x[0] = #ref")
-            if idx % 2 != 0:
-                shift = 360 - max_pos
-                commands.append(f"IF x[5] >= {shift} THEN")
-                commands.append("SPEED 2000 mm/s")
-                commands.append("DRIVE 6, -360")
-            else:
-                shift = -360 - max_neg
-                commands.append(f"IF x[5] <= {shift} THEN")
-                commands.append("SPEED 2000 mm/s")
-                commands.append("DRIVE 6, 360")
-            commands.append("END")
-            commands.append(f"LWS TRANS({(xmax - start[0]) * Config.SCALER}, {start[1] * Config.SCALER},"
+            #commands.append("HERE #ref")
+            #commands.append("DECOMPOSE x[0] = #ref")
+            #if idx % 2 != 0:
+            #    shift = 360 - max_pos
+            #    commands.append(f"IF x[5] >= {shift} THEN")
+            #    commands.append("SPEED 2000 mm/s")
+            #    commands.append("DRIVE 6, -360")
+            #else:
+            #    shift = -360 - max_neg
+            #    commands.append(f"IF x[5] <= {shift} THEN")
+            #    commands.append("SPEED 2000 mm/s")
+            #    commands.append("DRIVE 6, 360")
+            #commands.append("END")
+            commands.append(f"LMOVE TRANS({(xmax - start[0]) * Config.SCALER}, {start[1] * Config.SCALER},"
                             f"{start[2]},{start[3]},{start[4]},{start[5]})")
+            commands.append("TWAIT 4")
+            commands.append("BREAK")
+            commands.append("SIG 3")
+            commands.append("LWS HERE, 1")
             for seg in filtered_segs:
                 if seg[0] == 'line':
                     commands.append(f"LWC TRANS({(xmax - seg[1][0]) * Config.SCALER}, {seg[1][1] * Config.SCALER},"
-                                    f"{seg[1][2]},{seg[1][3]},{seg[1][4]},{seg[1][5]})")
+                                    f"{seg[1][2]},{seg[1][3]},{seg[1][4]},{seg[1][5]}), 1")
                     commands.append(f"LWC TRANS({(xmax - seg[2][0]) * Config.SCALER}, {seg[2][1] * Config.SCALER},"
-                                    f"{seg[2][2]},{seg[2][3]},{seg[2][4]},{seg[2][5]})")
+                                    f"{seg[2][2]},{seg[2][3]},{seg[2][4]},{seg[2][5]}), 1")
                 elif seg[0] == 'arc':
                     commands.append(f"LWC TRANS({(xmax - seg[1][0]) * Config.SCALER}, {seg[1][1] * Config.SCALER},"
-                                    f"{seg[1][2]},{seg[1][3]},{seg[1][4]},{seg[1][5]})")
+                                    f"{seg[1][2]},{seg[1][3]},{seg[1][4]},{seg[1][5]}), 1")
                     commands.append(f"C1WC TRANS({(xmax - seg[2][0]) * Config.SCALER}, {seg[2][1] * Config.SCALER},"
-                                    f"{seg[2][2]},{seg[2][3]},{seg[2][4]},{seg[2][5]})")
+                                    f"{seg[2][2]},{seg[2][3]},{seg[2][4]},{seg[2][5]}), 1")
                     commands.append(f"C2WC TRANS({(xmax - seg[3][0]) * Config.SCALER}, {seg[3][1] * Config.SCALER},"
-                                    f"{seg[3][2]},{seg[3][3]},{seg[3][4]},{seg[3][5]})")
-            commands.append("LWE HERE")
+                                    f"{seg[3][2]},{seg[3][3]},{seg[3][4]},{seg[3][5]}), 1")
+            
+            commands.append(f"LWE TRANS({(xmax - seg[-1][0]) * Config.SCALER}, {seg[-1][1] * Config.SCALER},"
+                                    f"{seg[-1][2]},{seg[-1][3]},{seg[-1][4]},{seg[-1][5]})")
+            commands.append("break")
+            commands.append("SIG -3")
             commands.append("LDEPART 50\n")
         return "\n".join(commands)

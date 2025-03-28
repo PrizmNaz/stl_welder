@@ -1,6 +1,6 @@
 class Config:
-    Z = 0
-    O = 0
+    Z = 22
+    O = 180
     A = 180
-    SCALER = 2
-    ANGLE_MODIFIER = 90
+    SCALER = 1
+    ANGLE_MODIFIER = 0
