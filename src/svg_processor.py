@@ -136,8 +136,8 @@ class SvgProcessor:
             #commands.append(f"  Максимальный поворот в отрицательную сторону: {max_neg:.2f}°")
             #commands.append(f"  Общий поворот: {overall:.2f}°\n")
             start = filtered_segs[0][1]
-            commands.append(f"LAPPRO TRANS({(xmax - start[0]) * Config.SCALER}, {start[1] * Config.SCALER},"
-                            f"{start[2]},{start[3]},{start[4]},{start[5]}), 50")
+            #commands.append(f"LAPPRO TRANS({(xmax - start[0]) * Config.SCALER}, {start[1] * Config.SCALER},"
+            #                f"{start[2]},{start[3]},{start[4]},{start[5]}), 50")
             #commands.append("HERE #ref")
             #commands.append("DECOMPOSE x[0] = #ref")
             #if idx % 2 != 0:
@@ -151,11 +151,11 @@ class SvgProcessor:
             #    commands.append("SPEED 2000 mm/s")
             #    commands.append("DRIVE 6, 360")
             #commands.append("END")
+            commands.append("SIGNAL prep_emitting")
             commands.append(f"LMOVE TRANS({(xmax - start[0]) * Config.SCALER}, {start[1] * Config.SCALER},"
                             f"{start[2]},{start[3]},{start[4]},{start[5]})")
-            commands.append("TWAIT 4")
-            commands.append("BREAK")
-            commands.append("SIG 3")
+            commands.append("SIGNAL start_emitting")
+            commands.append("SWAIT emittion_status")
             commands.append("LWS HERE, 1")
             for seg in filtered_segs:
                 if seg[0] == 'line':
@@ -174,6 +174,7 @@ class SvgProcessor:
             commands.append(f"LWE TRANS({(xmax - seg[-1][0]) * Config.SCALER}, {seg[-1][1] * Config.SCALER},"
                                     f"{seg[-1][2]},{seg[-1][3]},{seg[-1][4]},{seg[-1][5]})")
             commands.append("break")
-            commands.append("SIG -3")
-            commands.append("LDEPART 50\n")
+            commands.append("SIGNAL stop_emitting")
+            commands.append("SWAIT -emittion_status")
+            #commands.append("LDEPART 50\n")
         return "\n".join(commands)
