@@ -1,53 +1,42 @@
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
-from PyQt5.QtWidgets import QVBoxLayout, QWidget
+import pyqtgraph as pg
+import numpy as np
+from typing import List
 
 # ----------------------------
 # Класс для визуализации
 # ----------------------------
 class TrajectoryVisualizer:
     def __init__(self):
-        # Если у родительского виджета ещё нет layout, создаём его
-        self.figure, self.ax = plt.subplots()
-        self.canvas = FigureCanvas(self.figure)
-        self.ax.set_aspect('equal')
-        self.ax.set_title("Визуализация траекторий")
-        self.legend_added = False
+        self.canvas = pg.GraphicsLayoutWidget()
+        self.plot = pg.PlotItem()
+        self.legend = self.plot.addLegend()
+        self.plot.setTitle("Визуализация траектории")
+        self.plot.getViewBox().invertY(True)
+        self.canvas.addItem(self.plot)
 
-    def get_canvas(self):
+    def get_canvas(self) -> pg.GraphicsLayoutWidget:
         return self.canvas
-    def clear(self):
-        self.ax.clear()
-        self.ax.set_aspect('equal')
-        self.legend_added = False
+    
+    def _clear(self) -> None:
+        self.plot.clear()
 
-    def plot_trajectory(self, points, segments, draw_direction=True):
-        self.ax.plot(points[:, 0], points[:, 1], 'k-', alpha=0.3, label='Исходный контур')
+    def _plot_trajectory(self, points: np.ndarray, segments: List) -> None:
+        self.plot.plot(points[:, 0], points[:, 1], pen='g', name='Исходная траектория')
         for seg in segments:
             if seg[0] == 'line':
                 start, end = seg[1], seg[2]
-                self.ax.plot([start[0], end[0]], [start[1], end[1]], 'r-', linewidth=2, label='Прямая')
-                if draw_direction:
-                    self.ax.annotate('', xy=(end[0], end[1]), xytext=(start[0], start[1]),
-                                     arrowprops=dict(arrowstyle="->", color='r'))
+                self.plot.plot([start[0], end[0]], [start[1], end[1]], pen='r', name='Прямая')
+
             elif seg[0] == 'arc':
                 start, mid, end = seg[1], seg[2], seg[3]
-                self.ax.plot([start[0], mid[0], end[0]], [start[1], mid[1], end[1]], 'b--', linewidth=2, label='Дуга')
-                if draw_direction:
-                    self.ax.annotate('', xy=(mid[0], mid[1]), xytext=(start[0], start[1]),
-                                     arrowprops=dict(arrowstyle="->", color='b'))
+                self.plot.plot([start[0], mid[0], end[0]], [start[1], mid[1], end[1]], pen='b', name='Дуга')
 
     def update(self, trajectories, traj_paths, exclude_set):
-        self.clear()
+        self._clear()
         for t_idx, segments in enumerate(trajectories):
             points = traj_paths[t_idx]
             filtered_segs = [seg for seg_idx, seg in enumerate(segments)
                              if (t_idx, seg_idx) not in exclude_set]
-            self.plot_trajectory(points, filtered_segs)
-        if not self.legend_added:
-            self.ax.legend()
-            self.legend_added = True
+            self._plot_trajectory(points, filtered_segs)
         # Поворот отображения на 180° (инверсия осей)
         # self.ax.invert_xaxis()
-        self.ax.invert_yaxis()
-        self.canvas.draw()

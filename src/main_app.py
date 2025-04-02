@@ -20,9 +20,10 @@ class MainApp(QMainWindow):
         self.setCentralWidget(central_widget)
         main_layout = QHBoxLayout(central_widget)
 
-        # Левый панель управления
+        # Левая панель управления
         control_widget = QWidget()
         control_layout = QVBoxLayout(control_widget)
+        control_widget.setFixedWidth(300)
 
         # Кнопка "Открыть SVG файл"
         open_button = QPushButton("Открыть SVG файл")
@@ -74,7 +75,6 @@ class MainApp(QMainWindow):
         vis_layout = QVBoxLayout(vis_widget)
         self.visualizer = TrajectoryVisualizer()
         vis_layout.addWidget(self.visualizer.get_canvas())
-        vis_layout.addStretch()
         main_layout.addWidget(vis_widget)
 
         self.process_and_update()
