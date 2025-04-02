@@ -1,21 +1,21 @@
-import tkinter as tk
-import matplotlib
-matplotlib.use("TkAgg")
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from PyQt5.QtWidgets import QVBoxLayout, QWidget
 
 # ----------------------------
 # Класс для визуализации
 # ----------------------------
 class TrajectoryVisualizer:
-    def __init__(self, parent_frame):
+    def __init__(self):
+        # Если у родительского виджета ещё нет layout, создаём его
         self.figure, self.ax = plt.subplots()
-        self.canvas = FigureCanvasTkAgg(self.figure, master=parent_frame)
-        self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=1)
+        self.canvas = FigureCanvas(self.figure)
         self.ax.set_aspect('equal')
         self.ax.set_title("Визуализация траекторий")
         self.legend_added = False
 
+    def get_canvas(self):
+        return self.canvas
     def clear(self):
         self.ax.clear()
         self.ax.set_aspect('equal')
@@ -48,6 +48,6 @@ class TrajectoryVisualizer:
             self.ax.legend()
             self.legend_added = True
         # Поворот отображения на 180° (инверсия осей)
-        #self.ax.invert_xaxis()
+        # self.ax.invert_xaxis()
         self.ax.invert_yaxis()
         self.canvas.draw()

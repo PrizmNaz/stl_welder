@@ -1,8 +1,11 @@
-import tkinter as tk
+import sys
+from PyQt5.QtWidgets import QApplication
+
 from main_app import MainApp
 
 
-if __name__ == "__main__":
-    root = tk.Tk()
-    app = MainApp(root)
-    root.mainloop()
+if __name__ == '__main__':
+    app = QApplication(sys.argv)
+    window = MainApp()
+    window.show()
+    sys.exit(app.exec_())
