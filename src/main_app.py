@@ -6,6 +6,7 @@ from PyQt5.QtWidgets import (
 
 from svg_processor import SvgProcessor
 from plotter import TrajectoryVisualizer
+from qt_profile import dark_style
 
 class MainApp(QMainWindow):
     def __init__(self):
@@ -78,6 +79,7 @@ class MainApp(QMainWindow):
         vis_layout.addWidget(self.visualizer.get_canvas())
         main_layout.addWidget(vis_widget)
 
+        self.setStyleSheet(dark_style)
         self.process_and_update()
 
     def open_file(self):
