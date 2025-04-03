@@ -1,13 +1,13 @@
 import numpy as np
 from svgpathtools import svg2paths
-from utils import get_angle_sequence, analyze_turns
+
 from settings import Config
 
 # ----------------------------
 # Класс для обработки SVG
 # ----------------------------
 class SvgProcessor:
-    def __init__(self, filename="test-1.svg"):
+    def __init__(self, filename:str = None):
         self.filename = filename
         self.trajectories = []
         self.traj_paths = []
@@ -90,21 +90,23 @@ class SvgProcessor:
         return segments
 
     def process(self, tol_line: float, tol_circle: float):
-        paths = self.extract_paths_from_svg(self.filename)
-        trajectories = []
-        traj_paths = []
-        for path in paths:
-            pts = self.sample_path(path)
-            mid = len(pts) // 2
-            segs = (
-                self.segment_contour(pts[:mid], tol_line, tol_circle) +
-                self.segment_contour(pts[mid:], tol_line, tol_circle)
-            )
-            trajectories.append(segs)
-            traj_paths.append(pts)
-        self.trajectories = trajectories
-        self.traj_paths = traj_paths
-        return trajectories, traj_paths
+        if self.filename:
+            paths = self.extract_paths_from_svg(self.filename)
+            trajectories = []
+            traj_paths = []
+            for path in paths:
+                pts = self.sample_path(path)
+                mid = len(pts) // 2
+                segs = (
+                    self.segment_contour(pts[:mid], tol_line, tol_circle) +
+                    self.segment_contour(pts[mid:], tol_line, tol_circle)
+                )
+                trajectories.append(segs)
+                traj_paths.append(pts)
+            self.trajectories = trajectories
+            self.traj_paths = traj_paths
+            return trajectories, traj_paths
+        return [], []
 
     def generate_commands(self, trajectories, exclude_set=None) -> str:
         if exclude_set is None:

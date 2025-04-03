@@ -3,6 +3,7 @@ from PyQt5.QtWidgets import (
     QPushButton, QLabel, QDoubleSpinBox, QFileDialog, QMessageBox,
     QCheckBox, QScrollArea, QFrame
 )
+
 from svg_processor import SvgProcessor
 from plotter import TrajectoryVisualizer
 
@@ -10,7 +11,7 @@ class MainApp(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("SVG Trajectory Processor")
-        self.processor = SvgProcessor("test-1.svg")
+        self.processor = SvgProcessor()
         self.tol_line = 0.1
         self.tol_circle = 0.1
         self.exclude_vars = {}  # ключ: (т_idx, с_idx) -> QCheckBox
